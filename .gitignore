@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+*.log
+prisma/migrations/
+.DS_Store
+npm-debug.log*
+.turbo/
+coverage/
+.vercel
+.agents
+skills-lock.json
+
+
