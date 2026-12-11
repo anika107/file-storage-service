@@ -1,5 +1,10 @@
 import type { Request, Response } from "express";
-import { uploadFile as uploadFileService, downloadFile as downloadFileService, deleteFile as deleteFileService } from "../services/file.service.ts";
+import { uploadFile as uploadFileService, listFiles as listFilesService, downloadFile as downloadFileService, deleteFile as deleteFileService } from "../services/file.service.ts";
+
+interface ListFilesQuery {
+  limit?: string;
+  offset?: string;
+}
 
 export const uploadFile = async (req: Request, res: Response) => {
   const ownerId = req.user.ownerId;
@@ -7,6 +12,16 @@ export const uploadFile = async (req: Request, res: Response) => {
   if (!file) return res.status(400).json({ error: "File is required" });
   const result = await uploadFileService(ownerId, file);
   return res.status(201).json(result);
+};
+
+export const listFiles = async (req: Request<Record<string, string>, unknown, unknown, ListFilesQuery>, res: Response) => {
+  const ownerId = req.user.ownerId;
+  const parsedLimit = Number.parseInt(req.query.limit ?? "", 10);
+  const limit = Number.isNaN(parsedLimit) ? 20 : Math.min(Math.max(parsedLimit, 1), 100);
+  const parsedOffset = Number.parseInt(req.query.offset ?? "", 10);
+  const offset = Number.isNaN(parsedOffset) ? 0 : Math.max(parsedOffset, 0);
+  const files = await listFilesService(ownerId, limit, offset);
+  return res.status(200).json(files);
 };
 
 export const downloadFile = async (req: Request<{ id: string }>, res: Response) => {

@@ -1,6 +1,6 @@
 import type { Readable } from "node:stream";
 import { minio, minioBucket } from "../config/storage.ts";
-import { create, findByIdAndOwner, deleteByIdAndOwner } from "../repositories/file.repository.ts";
+import { create, findByIdAndOwner, findManyByOwner, deleteByIdAndOwner } from "../repositories/file.repository.ts";
 import type { FileRecord } from "../repositories/file.repository.ts";
 
 export const uploadFile = async (ownerId: string, file: Express.Multer.File): Promise<unknown> => {
@@ -27,4 +27,8 @@ export const deleteFile = async (id: string, ownerId: string): Promise<boolean> 
   await minio.removeObject(minioBucket, file.minioObjectKey);
   await deleteByIdAndOwner(id, ownerId);
   return true;
+};
+
+export const listFiles = async (ownerId: string, limit: number, offset: number): Promise<FileRecord[]> => {
+  return findManyByOwner(ownerId, limit, offset);
 };

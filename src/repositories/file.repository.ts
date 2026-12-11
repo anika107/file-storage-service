@@ -19,6 +19,10 @@ export async function findByIdAndOwner(id: string, ownerId: string): Promise<Fil
   return db.file.findFirst({ where: { id, ownerId } });
 }
 
+export async function findManyByOwner(ownerId: string, limit: number, offset: number): Promise<FileRecord[]> {
+  return db.file.findMany({ where: { ownerId }, orderBy: { createdAt: "desc" }, take: limit, skip: offset });
+}
+
 export async function deleteByIdAndOwner(id: string, ownerId: string): Promise<unknown> {
   return db.file.deleteMany({ where: { id, ownerId } });
 }
