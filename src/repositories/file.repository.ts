@@ -1,10 +1,21 @@
 import { db } from "../config/db.ts";
 
-export async function create(data: { ownerId: string; originalFilename: string; mimeType: string; sizeBytes: number; minioObjectKey: string }): Promise<unknown> {
+export interface FileRecord {
+  id: string;
+  ownerId: string;
+  originalFilename: string;
+  mimeType: string;
+  sizeBytes: number;
+  minioObjectKey: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export async function create(data: { ownerId: string; originalFilename: string; mimeType: string; sizeBytes: number; minioObjectKey: string }): Promise<FileRecord> {
   return db.file.create({ data: { ...data, ownerId: data.ownerId } });
 }
 
-export async function findByIdAndOwner(id: string, ownerId: string): Promise<{ minioObjectKey: string } | null> {
+export async function findByIdAndOwner(id: string, ownerId: string): Promise<FileRecord | null> {
   return db.file.findFirst({ where: { id, ownerId } });
 }
 
